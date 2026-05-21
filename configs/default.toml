@@ -1,0 +1,64 @@
+[tts]
+# Reference clip engine: "voice_design" designs a voice from a natural-language
+# description (used for personas); "custom_voice" picks a named speaker.
+reference_engine = "voice_design"
+voice_design_model = "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign"
+custom_voice_model = "Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice"
+base_model = "Qwen/Qwen3-TTS-12Hz-1.7B-Base"
+tokenizer_model = "Qwen/Qwen3-TTS-Tokenizer-12Hz"
+language = "Japanese"
+device_map = "cuda:0"
+dtype = "bfloat16"
+attn_implementation = "sdpa"
+max_new_tokens = 2048
+# Chunks cloned together per batched generate call (key throughput lever).
+# Set to 0 to send all chunks in one document-level batch.
+batch_size = 8
+
+[asr]
+model = "large-v3"
+language_code = "ja"
+
+[quality]
+# Pass/fail gate: max fraction of expected kanji the ASR may fail to reproduce.
+max_kanji_error_rate = 0.1
+# Informational only (kana substitution inflates plain character CER).
+max_character_error_rate = 0.08
+max_regeneration_attempts = 1
+
+[chunking]
+# Japanese read speech is roughly 5-6 chars/sec, so target ~80 chars (~14s).
+# Qwen3-TTS Base voice clone drifts in speaking rate past ~100 chars
+# (QwenLM/Qwen3-TTS issue #239), so keep the hard maximum below that.
+target_chars = 80
+max_chars = 100
+min_chars = 20
+# Drop the leading reading gloss (e.g. 「国の一覧（くにのいちらん）」) so it is not
+# read aloud twice (kanji + kana).
+strip_leading_gloss = true
+# Trailing silence inserted between segments when concatenating (seconds).
+join_silence_seconds = 0.5
+# Characters used to build the frozen reference clip from the document opening.
+reference_max_chars = 60
+
+[pronunciation_overrides]
+"日本橋" = "にほんばし"
+"市場" = "しじょう"
+
+# `batch` passes each persona's own `persona` summary text straight to
+# VoiceDesign as the voice description (used as-is, nothing invented).
+[persona_voice]
+language = "Japanese"
+
+# `read` uses a single explicit voice. `batch` derives voices from
+# nvidia/Nemotron-Personas-Japan personas (see persona_voice.py).
+# With reference_engine = "voice_design", `instruct` is the voice description.
+[[voices]]
+id = "narrator_a"
+display_name = "朗読者A"
+instruct = "落ち着いた女性の声で、自然な速さで丁寧に朗読する。"
+language = "Japanese"
+# For custom_voice engine, set a speaker name instead, e.g. speaker = "Ono_Anna".
+speaker = ""
+# Leave seed_text empty to bootstrap the reference from the document opening.
+seed_text = ""

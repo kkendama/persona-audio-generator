@@ -1,0 +1,65 @@
+[project]
+name = "persona-audio-generator"
+version = "0.1.0"
+description = "Long-form Japanese reading speech synthesis for ASR training data"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=1.26",
+    "soundfile>=0.13.1",
+]
+
+# Heavy CUDA-only runtime deps are lazy-imported (see tts.py / asr.py).
+# Install in the GPU generation environment with: uv sync --extra gpu
+[project.optional-dependencies]
+gpu = [
+    "qwen-tts>=0.1.1",
+    "torch>=2.1.0",
+    "transformers>=4.38.0",
+    "openai-whisper>=20250625",
+    "fugashi>=1.5.2",
+    "unidic-lite>=1.0.8",
+]
+data = [
+    "datasets>=2.19.0",
+]
+hub = [
+    "huggingface_hub>=0.24.0",
+]
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project.scripts]
+persona-audio-generator = "persona_audio_generator.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 88
+target-version = "py311"
+extend-exclude = ["notebooks/*.ipynb"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "C90", "I", "N", "UP", "YTT", "S", "BLE", "FBT", "B", "A", "COM", "C4", "DTZ", "T10", "DJ", "EM", "EXE", "FA", "ISC", "ICN", "G", "INP", "PIE", "T20", "PYI", "PT", "Q", "RSE", "RET", "SLF", "SLOT", "SIM", "TID", "TCH", "INT", "ARG", "PTH", "ERA", "PD", "PGH", "PL", "TRY", "FLY", "NPY", "AIR", "PERF", "FURB", "LOG", "RUF"]
+# RUF001/002/003: full-width Japanese punctuation is legitimate data here.
+ignore = ["E501", "S101", "PLR0913", "COM812", "RUF001", "RUF002", "RUF003"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["INP001", "PLR2004"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+skip-magic-trailing-comma = false
+line-ending = "auto"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0.3",
+    "ruff>=0.15.12",
+    "fugashi>=1.5.2",
+    "unidic-lite>=1.0.8",
+]

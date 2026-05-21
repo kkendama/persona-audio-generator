@@ -1,0 +1,32 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+.pytest_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv
+.env
+.env.*
+
+# Generated datasets / run outputs
+data/
+outputs/
+runs/
+*.wav
+*.flac
+*.mp3
+*.m4a
+
+# Notebooks
+.ipynb_checkpoints/
+notebooks/.ipynb_checkpoints/
+
+# Local editor / OS files
+.DS_Store
+.idea/
+.vscode/
