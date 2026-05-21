@@ -45,8 +45,8 @@ reference_max_chars = 60
 "日本橋" = "にほんばし"
 "市場" = "しじょう"
 
-# `batch` passes each persona's own `persona` summary text straight to
-# VoiceDesign as the voice description (used as-is, nothing invented).
+# `batch` prepends structured persona facts (age/sex/occupation) to each
+# persona's own `persona` summary before passing it to VoiceDesign.
 [persona_voice]
 language = "Japanese"
 

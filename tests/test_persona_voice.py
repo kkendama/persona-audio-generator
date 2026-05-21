@@ -10,10 +10,31 @@ def _config() -> PersonaVoiceConfig:
     return PersonaVoiceConfig()
 
 
-def test_persona_summary_used_as_instruct_verbatim():
-    summary = "東京都に住む72歳の女性。介護福祉業で中堅として働き、地域支援に熱心。"
+def test_structured_facts_are_prepended_to_persona_summary():
+    summary = "地域支援に熱心で、利用者との対話を大切にしている。"
     voice = resolve_voice(
-        Persona(persona_id="x", sex="女", age=72, description=summary),
+        Persona(
+            persona_id="x",
+            sex="女",
+            age=72,
+            occupation="介護福祉業 中堅",
+            description=summary,
+        ),
+        _config(),
+    )
+    assert voice.instruct == f"72歳の女性。介護福祉業 中堅。{summary}"
+
+
+def test_description_not_duplicated_when_it_already_starts_with_facts():
+    summary = "72歳の女性。介護福祉業 中堅。地域支援に熱心。"
+    voice = resolve_voice(
+        Persona(
+            persona_id="x",
+            sex="女",
+            age=72,
+            occupation="介護福祉業 中堅",
+            description=summary,
+        ),
         _config(),
     )
     assert voice.instruct == summary

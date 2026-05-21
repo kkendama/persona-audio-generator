@@ -1,10 +1,11 @@
 """Map Nemotron-Personas-Japan personas to Qwen3-TTS VoiceDesign voices.
 
 VoiceDesign synthesizes a voice from a natural-language description rather than a
-fixed speaker, so each persona's own ``persona`` summary text is passed straight
-through as the voice description. No timbre/pace adjectives are invented; the
-persona data is used as-is. ``seed_text`` is left empty so the pipeline
-bootstraps the reference clip from the document opening.
+fixed speaker. Structured persona fields (age, sex, occupation) are prepended to
+the free-form ``persona`` summary so VoiceDesign receives the facts most likely
+to affect the reference voice even when the summary omits them. No timbre/pace
+adjectives are invented. ``seed_text`` is left empty so the pipeline bootstraps
+the reference clip from the document opening.
 """
 
 from __future__ import annotations
@@ -39,17 +40,22 @@ def resolve_voice(persona: Persona, config: PersonaVoiceConfig) -> VoiceSpec:
 
 
 def _instruct(persona: Persona) -> str:
-    """Use the persona summary verbatim; fall back to factual fields if empty."""
+    """Prepend structured facts, then keep the persona summary intact."""
+    facts = _structured_facts(persona)
     description = persona.description.strip()
-    return description or _factual(persona)
+    if facts and description:
+        if description.startswith(facts):
+            return description
+        return f"{facts}{description}"
+    return description or facts or "落ち着いた語り口で丁寧に朗読する。"
 
 
-def _factual(persona: Persona) -> str:
+def _structured_facts(persona: Persona) -> str:
     gender = _gender_word(persona.sex)
     age = f"{persona.age}歳" if persona.age else ""
     head = f"{age}の{gender}" if age and gender else (age or gender)
     parts = [part for part in (head, persona.occupation) if part]
-    return "。".join(parts) + "。" if parts else "落ち着いた語り口で丁寧に朗読する。"
+    return "。".join(parts) + "。" if parts else ""
 
 
 def _gender_word(sex: str) -> str:

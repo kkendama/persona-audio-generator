@@ -66,9 +66,9 @@ uv run persona-audio-generator batch \
 
 出力に `dataset_manifest.json`（run一覧）と `dataset_segments.jsonl`
 （全セグメントを束ねたASR学習用manifest: audio / text / duration / doc_id / voice_id）が加わる。
-各ペルソナの `persona` 要約文をそのままVoiceDesignのinstruct（声の説明）として渡し、
-その記述から声を設計する（`persona_voice.py`）。音色などを造語で足すことはせず、
-ペルソナデータをそのまま使う（要約文が空のときだけ性別・年代・職業の事実文に退避）。
+各ペルソナの性別・年齢・職業を事実文として先頭に置き、その後ろに `persona` 要約文を続けて
+VoiceDesignのinstruct（声の説明）として渡す（`persona_voice.py`）。音色などを造語で足すことはせず、
+ペルソナデータに含まれる事実だけを使う。
 
 ## Colab L4 Notebook
 
